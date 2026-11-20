@@ -466,6 +466,13 @@
                 failReason: (p) => !isFaculty(p) ? "Restricted to Faculty appointments." : "Awarded to pre-tenure Tenure-track Assistant Professors in years 2–4 with undergraduate teaching."
             },
             {
+                title: "The 41 Award",
+                scope: "university",
+                guidelinesUrl: "https://bush.tamu.edu/campus-community/41-award/",
+                check: (p) => isFaculty(p) || p.adminYears > 0,
+                failReason: (p) => "Restricted to full-time Texas A&M faculty or administrators."
+            },
+            {
                 title: "Eminent Scholar Award",
                 scope: "univ",
                 guidelinesUrl: "https://drive.google.com/file/d/1EMVv_yCasEMoIm2d_nO8exp3eVf3FO7O/view?usp=drive_link",
