@@ -307,66 +307,131 @@
 
         // OFFICIAL AWARD GUIDELINES DATABASE (EXACT DIRECT DRIVE LINKS FOR ALL 22 AWARDS)
         const AWARDS_DATABASE = [
-            // ==========================================
-            // COLLEGE OF ARTS & SCIENCES (CAS) AWARDS (8)
+// ==========================================
+            // COLLEGE OF ARTS & SCIENCES (CAS) AWARDS (12: 9 Faculty, 3 Staff)
+            // Updated for 2026-2027 Guidelines
             // ==========================================
             {
                 title: "CAS Outstanding Career Award",
                 scope: "cas",
-                guidelinesUrl: "https://drive.google.com/file/d/1Q0vT5g7DUYYvYsH3G2xJa_0h9R1udY_5/view?usp=drive_link",
-                check: (p) => isFaculty(p) && p.rank === 'Full' && p.yearsTamu >= 10.0 && p.yearsAcademic >= 20.0,
-                failReason: (p) => !isFaculty(p) ? "Restricted to Faculty appointments." : `Requires Full Professor rank, 10+ TAMU years (Current: ${p.yearsTamu}), and 20+ Academic years (Current: ${p.yearsAcademic}).`
+                guidelinesUrl: "https://docs.google.com/document/d/10dDT3z3__QF1_5UJnnHp45pUD3JhnzlQ/edit?usp=sharing&ouid=109044661590987706191&rtpof=true&sd=true",
+                check: (p) => {
+                    const eligibleRank = (p.track === 'Tenured' && p.rank === 'Full') ||
+                                         (p.track === 'Academic Professional Track' && p.rank === 'Full');
+                    return isFaculty(p) && eligibleRank && p.yearsTamu >= 10.0 && p.yearsAcademic > 20.0;
+                },
+                failReason: (p) => !isFaculty(p)
+                    ? "Restricted to Faculty appointments."
+                    : `Requires Full rank (Tenured Full Professor or highest-rank APT such as Instructional/Clinical/Research Professor, Principal Lecturer, or Professor of the Practice), 10+ TAMU years (Current: ${p.yearsTamu}), and >20 academic years (Current: ${p.yearsAcademic}).`
             },
             {
                 title: "CAS Early Career Teaching Award",
                 scope: "cas",
-                guidelinesUrl: "https://drive.google.com/file/d/1Q0vT5g7DUYYvYsH3G2xJa_0h9R1udY_5/view?usp=drive_link",
-                check: (p) => isFaculty(p) && p.yearsTamu <= 6.0 && p.effortTeaching > 0 && p.rank === 'Assistant',
-                failReason: (p) => !isFaculty(p) ? "Restricted to Faculty appointments." : `Requires Assistant Professor rank and no more than 6 TAMU years (Current: ${p.yearsTamu} yrs).`
+                guidelinesUrl: "https://docs.google.com/document/d/10dDT3z3__QF1_5UJnnHp45pUD3JhnzlQ/edit?usp=sharing&ouid=109044661590987706191&rtpof=true&sd=true",
+                check: (p) => {
+                    const eligibleTrackAndRank =
+                        (p.track === 'Tenure-track' && p.rank === 'Assistant') ||
+                        (p.track === 'Academic Professional Track' && (p.rank === 'Assistant' || p.rank === 'NA'));
+                    return isFaculty(p) && eligibleTrackAndRank && p.yearsTamu >= 1.0 && p.yearsAcademic <= 6.0 && p.effortTeaching > 0;
+                },
+                failReason: (p) => !isFaculty(p)
+                    ? "Restricted to Faculty appointments."
+                    : `Requires Tenure-track Assistant Professor or early-career APT (Instructional/Clinical Assistant Professor, Assistant Professor of Practice, or Lecturer), 1+ continuous TAMU year (Current: ${p.yearsTamu}), <=6 total faculty years at any institution (Current: ${p.yearsAcademic}), and teaching effort > 0%.`
             },
             {
                 title: "CAS Faculty Excellence Award",
                 scope: "cas",
-                guidelinesUrl: "https://drive.google.com/file/d/1Q0vT5g7DUYYvYsH3G2xJa_0h9R1udY_5/view?usp=drive_link",
-                check: (p) => isFaculty(p),
-                failReason: (p) => "Restricted to Faculty appointments."
+                guidelinesUrl: "https://docs.google.com/document/d/10dDT3z3__QF1_5UJnnHp45pUD3JhnzlQ/edit?usp=sharing&ouid=109044661590987706191&rtpof=true&sd=true",
+                check: (p) => isFaculty(p) && p.yearsTamu >= 2.0,
+                failReason: (p) => !isFaculty(p)
+                    ? "Restricted to Faculty appointments."
+                    : `Requires at least 2 years of continuous service at TAMU (Current: ${p.yearsTamu} yrs). Note: May only be won once per rank and no more than once every 5 years.`
             },
             {
                 title: "CAS Research Impact Award",
                 scope: "cas",
-                guidelinesUrl: "https://drive.google.com/file/d/1Q0vT5g7DUYYvYsH3G2xJa_0h9R1udY_5/view?usp=drive_link",
-                check: (p) => isFaculty(p) && p.effortResearch >= 50,
-                failReason: (p) => !isFaculty(p) ? "Restricted to Faculty appointments." : `Requires at least 50% Research Effort (Current: ${p.effortResearch}%).`
+                guidelinesUrl: "https://docs.google.com/document/d/10dDT3z3__QF1_5UJnnHp45pUD3JhnzlQ/edit?usp=sharing&ouid=109044661590987706191&rtpof=true&sd=true",
+                check: (p) => {
+                    const isTT = p.track === 'Tenured' || p.track === 'Tenure-track';
+                    const isResearchAPT = p.track === 'Academic Professional Track' && p.effortResearch >= 50;
+                    return isFaculty(p) && (isTT || isResearchAPT) && p.yearsTamu >= 2.0;
+                },
+                failReason: (p) => !isFaculty(p)
+                    ? "Restricted to Faculty appointments."
+                    : `Requires 2+ continuous TAMU years (Current: ${p.yearsTamu} yrs) and either a Tenured/Tenure-track appointment or a Research-track APT appointment with >=50% research effort (Current: ${p.effortResearch}%). Ineligible if UDP/Regents Professor or prior AFS University Research winner.`
             },
             {
                 title: "CAS Undergraduate Mentoring Award",
                 scope: "cas",
-                guidelinesUrl: "https://drive.google.com/file/d/1Q0vT5g7DUYYvYsH3G2xJa_0h9R1udY_5/view?usp=drive_link",
-                check: (p) => isFaculty(p) && p.teachesUndergrad,
-                failReason: (p) => !isFaculty(p) ? "Restricted to Faculty appointments." : "Requires active undergraduate teaching / mentoring engagement."
+                guidelinesUrl: "https://docs.google.com/document/d/10dDT3z3__QF1_5UJnnHp45pUD3JhnzlQ/edit?usp=sharing&ouid=109044661590987706191&rtpof=true&sd=true",
+                check: (p) => isFaculty(p) && p.yearsTamu >= 3.0 && p.teachesUndergrad,
+                failReason: (p) => !isFaculty(p)
+                    ? "Restricted to Faculty appointments."
+                    : `Requires 3+ TAMU years (Current: ${p.yearsTamu} yrs) and active undergraduate mentoring outside the classroom (high-impact learning, research, internships, etc.).`
             },
             {
                 title: "CAS Graduate Mentoring Award",
                 scope: "cas",
-                guidelinesUrl: "https://drive.google.com/file/d/1Q0vT5g7DUYYvYsH3G2xJa_0h9R1udY_5/view?usp=drive_link",
+                guidelinesUrl: "https://docs.google.com/document/d/10dDT3z3__QF1_5UJnnHp45pUD3JhnzlQ/edit?usp=sharing&ouid=109044661590987706191&rtpof=true&sd=true",
                 check: (p) => isFaculty(p) && p.yearsGradFaculty >= 3.0,
-                failReason: (p) => !isFaculty(p) ? "Restricted to Faculty appointments." : `Requires at least 3 years as Graduate Faculty (Current: ${p.yearsGradFaculty} yrs).`
+                failReason: (p) => !isFaculty(p)
+                    ? "Restricted to Faculty appointments."
+                    : `Requires at least 3 years as Graduate Faculty at TAMU (Current: ${p.yearsGradFaculty} yrs). Ineligible if prior recipient of AFS Distinguished Achievement Award for Graduate Mentoring.`
             },
             {
                 title: "CAS Service Award",
                 scope: "cas",
-                guidelinesUrl: "https://drive.google.com/file/d/1Q0vT5g7DUYYvYsH3G2xJa_0h9R1udY_5/view?usp=drive_link",
+                guidelinesUrl: "https://docs.google.com/document/d/10dDT3z3__QF1_5UJnnHp45pUD3JhnzlQ/edit?usp=sharing&ouid=109044661590987706191&rtpof=true&sd=true",
                 check: (p) => isFaculty(p) && p.yearsTamu >= 3.0,
-                failReason: (p) => !isFaculty(p) ? "Restricted to Faculty appointments." : `Requires at least 3 TAMU years (Current: ${p.yearsTamu} yrs).`
+                failReason: (p) => !isFaculty(p)
+                    ? "Restricted to Faculty appointments."
+                    : `Requires at least 3 TAMU years (Current: ${p.yearsTamu} yrs).`
+            },
+            {
+                title: "CAS Public Engagement and Outreach Award",
+                scope: "cas",
+                guidelinesUrl: "https://docs.google.com/document/d/10dDT3z3__QF1_5UJnnHp45pUD3JhnzlQ/edit?usp=sharing&ouid=109044661590987706191&rtpof=true&sd=true",
+                check: (p) => isFaculty(p) && p.yearsTamu >= 3.0,
+                failReason: (p) => !isFaculty(p)
+                    ? "Restricted to Faculty appointments."
+                    : `Requires at least 3 TAMU years (Current: ${p.yearsTamu} yrs). Ineligible if prior recipient of AFS Distinguished Achievement Award for Extension, Outreach, Continuing Education & Professional Development.`
             },
             {
                 title: "CAS Administration Award",
                 scope: "cas",
-                guidelinesUrl: "https://drive.google.com/file/d/1Q0vT5g7DUYYvYsH3G2xJa_0h9R1udY_5/view?usp=drive_link",
+                guidelinesUrl: "https://docs.google.com/document/d/10dDT3z3__QF1_5UJnnHp45pUD3JhnzlQ/edit?usp=sharing&ouid=109044661590987706191&rtpof=true&sd=true",
                 check: (p) => isFaculty(p) && p.yearsTamu >= 5.0 && p.yearsAdmin >= 3.0,
-                failReason: (p) => !isFaculty(p) ? "Restricted to Faculty appointments." : `Requires 5+ TAMU years and 3+ years in academic admin in past 5 years (Current: ${p.yearsAdmin} yrs).`
+                failReason: (p) => !isFaculty(p)
+                    ? "Restricted to Faculty appointments."
+                    : `Requires primary CAS appointment, 5+ TAMU years (Current: ${p.yearsTamu}), and 3+ years within past 5 years in an eligible admin title (Director, Dept Head, Assoc/Asst Dept Head, Assoc/Asst Dean, Dean, Assoc/Asst Provost, Assoc/Asst VP) (Current: ${p.yearsAdmin} yrs).`
             },
-
+            {
+                title: "CAS Staff Outstanding Leadership Award",
+                scope: "cas",
+                guidelinesUrl: "https://docs.google.com/document/d/10dDT3z3__QF1_5UJnnHp45pUD3JhnzlQ/edit?usp=sharing&ouid=109044661590987706191&rtpof=true&sd=true",
+                check: (p) => (p.track === 'Staff' || p.track === 'Advisor') && p.yearsTamu >= 2.0 && p.yearsAdmin > 0,
+                failReason: (p) => (p.track !== 'Staff' && p.track !== 'Advisor')
+                    ? "Restricted to full-time budgeted Staff appointments serving CAS."
+                    : `Requires full-time budgeted CAS Staff in a leadership/supervisory role (set Admin Role Years > 0), 2+ years continuous TAMU System service (Current: ${p.yearsTamu}), 1+ year in CAS, 'Exceeds Expectations' evaluation, and no disciplinary action in past 2 years.`
+            },
+            {
+                title: "CAS Staff Excellence Award",
+                scope: "cas",
+                guidelinesUrl: "https://docs.google.com/document/d/10dDT3z3__QF1_5UJnnHp45pUD3JhnzlQ/edit?usp=sharing&ouid=109044661590987706191&rtpof=true&sd=true",
+                check: (p) => (p.track === 'Staff' || p.track === 'Advisor') && p.yearsTamu >= 2.0,
+                failReason: (p) => (p.track !== 'Staff' && p.track !== 'Advisor')
+                    ? "Restricted to full-time budgeted Staff appointments serving CAS."
+                    : `Requires full-time budgeted CAS Staff with 2+ years continuous TAMU System service (Current: ${p.yearsTamu}), 1+ year in CAS, 'Exceeds Expectations' evaluation, and no disciplinary action in past 2 years.`
+            },
+            {
+                title: "CAS Staff Newcomer Award",
+                scope: "cas",
+                guidelinesUrl: "https://docs.google.com/document/d/10dDT3z3__QF1_5UJnnHp45pUD3JhnzlQ/edit?usp=sharing&ouid=109044661590987706191&rtpof=true&sd=true",
+                check: (p) => (p.track === 'Staff' || p.track === 'Advisor') && p.yearsRank >= 1.0 && p.yearsRank <= 2.0,
+                failReason: (p) => (p.track !== 'Staff' && p.track !== 'Advisor')
+                    ? "Restricted to full-time budgeted Staff appointments serving CAS."
+                    : `Requires full-time budgeted CAS Staff with 12–24 months (1.0–2.0 years) in current CAS role as of Feb 1 deadline (uses 'Years in Rank', Current: ${p.yearsRank} yrs), 'Exceeds Expectations' evaluation, and no disciplinary action in past 2 years.`
+            },
             // ==================================================
             // ASSOCIATION OF FORMER STUDENTS (AFS) AWARDS (7)
             // ==================================================
